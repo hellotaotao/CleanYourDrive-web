@@ -74,14 +74,12 @@ const files = [
 function homePage(lang) {
   const t = home[lang], d = t.demo;
   const panel = (name, alt, height) =>
-    `<img class="panel" src="/panel-${name}-${lang}.png" width="420" height="${height}" alt="${esc(alt)}" loading="lazy">`;
+    `<img class="panel" src="/panel-${name}-${lang}.png" width="420" height="${height}" alt="${esc(alt)}">`;
   const rows = files.map(([name, size, junk]) =>
     `<li${junk ? ' class="junk"' : ""}><div><span>${name}</span><span>${size}</span></div></li>`).join("\n          ");
   const get = appStoreId
     ? `<a class="get" href="https://apps.apple.com/app/id${appStoreId}">${t.get}</a>`
     : `<p class="soon">${t.soon}</p>`;
-  const kinds = t.kinds.map(([name, what, ticked], i) =>
-    `<tr><th scope="row">${esc(name)}</th><td>${esc(what)}</td><td class="${i < 2 ? "yes" : "no"}" data-label="${t.kindsHead[2]}">${ticked}</td></tr>`).join("\n          ");
   return layout(lang, "home", {
     title: t.title, description: t.description, script: `\n  <script defer src="/demo.js"></script>`,
     body: `  <main id="content">
@@ -92,6 +90,10 @@ function homePage(lang) {
         ${get}
         <p class="fine">${esc(t.fine)}</p>
       </div>
+      ${panel("auto", t.autoAlt, 282)}
+    </section>
+    <section class="pair flip">
+      <div><h2>${esc(t.whyTitle)}</h2><p>${esc(t.why)}</p></div>
       <figure class="card" id="demo" data-dirty="${esc(d.dirty)}" data-done="${esc(d.done)}" data-clean="${esc(d.clean)}" data-undo="${esc(d.undo)}">
         <figcaption><strong>${d.title}</strong><span>${d.caption}</span></figcaption>
         <ul>
@@ -100,29 +102,15 @@ function homePage(lang) {
         <div class="act"><p role="status">${esc(d.dirty)}</p><button type="button" hidden>${esc(d.clean)}</button></div>
       </figure>
     </section>
-    <section class="pair">
-      <div><h2>${esc(t.reviewTitle)}</h2>${paragraphs(t.review)}</div>
+    <section class="pair last">
+      <div><h2>${esc(t.listTitle)}</h2><ul class="points">${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
       ${panel("review", t.panelAlt, lang === "en" ? 558 : 543)}
     </section>
-    <section class="kinds">
-      <h2>${esc(t.kindsTitle)}</h2>
-      <table>
-        <thead><tr>${t.kindsHead.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
-        <tbody>
-          ${kinds}
-        </tbody>
-      </table>
-    </section>
-    <section class="pair flip">
-      <div><h2>${esc(t.autoTitle)}</h2>${paragraphs(t.auto)}</div>
-      ${panel("auto", t.autoAlt, 282)}
-    </section>
-    <section class="private"><h2>${esc(t.privateTitle)}</h2>${paragraphs(t.private)}</section>
   </main>`,
   });
 }
 
-const sections = (list) => list.map((s) => `<h3>${esc(s.title)}</h3>\n${paragraphs(s.body)}`).join("\n");
+const sections = (list) => list.map((s) => `<h2>${esc(s.title)}</h2>\n${paragraphs(s.body)}`).join("\n");
 
 function supportPage(lang) {
   const t = home[lang], d = docs[lang];
@@ -131,10 +119,6 @@ function supportPage(lang) {
     body: `  <main id="content" class="doc">
     <h1>${t.supportTitle}</h1>
     ${paragraphs([d.contact])}
-    <p class="note">${d.requirement}</p>
-    <h2>${d.howTitle}</h2>
-    <ol>${d.how.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
-    <h2>${d.faqTitle}</h2>
     ${sections(d.faq)}
   </main>`,
   });
@@ -147,7 +131,7 @@ function privacyPage(lang) {
     body: `  <main id="content" class="doc">
     <h1>${d.privacyTitle}</h1>
     <p class="note">${d.privacyUpdated}</p>
-    ${sections(d.privacy)}
+    ${paragraphs(d.privacy)}
   </main>`,
   });
 }
