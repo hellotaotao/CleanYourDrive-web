@@ -74,7 +74,7 @@ const files = [
 function homePage(lang) {
   const t = home[lang], d = t.demo;
   const panel = (name, alt, height) =>
-    `<img class="panel" src="/panel-${name}-${lang}.png" width="420" height="${height}" alt="${esc(alt)}">`;
+    `<img class="panel" src="/panel-${name}-${lang}.png" width="340" height="${height}" alt="${esc(alt)}">`;
   const rows = files.map(([name, size, junk]) =>
     `<li${junk ? ' class="junk"' : ""}><div><span>${name}</span><span>${size}</span></div></li>`).join("\n          ");
   const get = appStoreId
@@ -90,7 +90,7 @@ function homePage(lang) {
         ${get}
         <p class="fine">${esc(t.fine)}</p>
       </div>
-      ${panel("auto", t.autoAlt, 282)}
+      ${panel("eject", t.autoAlt, 280)}
     </section>
     <section class="pair flip">
       <div><h2>${esc(t.whyTitle)}</h2><p>${esc(t.why)}</p></div>
@@ -104,7 +104,7 @@ function homePage(lang) {
     </section>
     <section class="pair last">
       <div><h2>${esc(t.listTitle)}</h2><ul class="points">${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
-      ${panel("review", t.panelAlt, lang === "en" ? 558 : 543)}
+      ${panel("clean", t.panelAlt, 226)}
     </section>
   </main>`,
   });

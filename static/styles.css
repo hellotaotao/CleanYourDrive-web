@@ -63,7 +63,7 @@ a { color: var(--teal); text-underline-offset: 3px; }
 .pair.flip { background: #eef7f5; }
 .pair.flip { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
 .pair.flip > div { order: 2; }
-.panel { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px rgb(10 66 68 / .1), 0 22px 50px -12px rgb(10 66 68 / .32); }
+.panel { display: block; background: #fff; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px rgb(10 66 68 / .1), 0 22px 50px -12px rgb(10 66 68 / .32); }
 
 
 .doc { max-width: 760px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) 20px 80px; }
