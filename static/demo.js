@@ -81,11 +81,3 @@ clean.addEventListener("change", () => {
   if (document.startViewTransition && !still) document.startViewTransition(show); else show();
 });
 show();
-
-// The app only runs on a Mac, so on a phone offer to pass the page on (AirDrop, Messages, Notes).
-if (navigator.share && matchMedia("(hover: none) and (pointer: coarse)").matches) {
-  for (const send of document.querySelectorAll(".send")) {
-    send.hidden = false;
-    send.addEventListener("click", () => navigator.share({ title: document.title, url: location.href }).catch(() => {}));
-  }
-}

@@ -113,7 +113,6 @@ function homePage(lang) {
   const get = appStoreId
     ? `<a class="get" href="https://apps.apple.com/app/id${appStoreId}">${t.get}</a>`
     : `<p class="soon">${t.soon}</p>`;
-  const send = `<button type="button" class="send" hidden>${esc(t.send)}</button>`;
   const drives = disks.filter((k) => k.art).map((k) =>
     `<div class="drive ${k.id}" data-drive="${k.id}"><img src="/${k.id}.webp" width="${k.art[0]}" height="${k.art[1]}" alt=""></div>`).join("\n        ");
   const grid = tiles.map(([name, photo], i) => `<li${photo ? "" : ' class="junk"'} style="view-transition-name:tile-${i}">${
@@ -127,7 +126,6 @@ function homePage(lang) {
         <p class="lede">${esc(t.lede)}</p>
         ${get}
         <p class="fine">${esc(t.fine)}</p>
-        ${send}
       </div>
     </section>`,
     desk: `
@@ -169,7 +167,6 @@ function homePage(lang) {
         <h2>${esc(t.listTitle)}</h2>
         <ul>${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
         ${get}
-        ${send}
       </div>
     </section>`,
   });

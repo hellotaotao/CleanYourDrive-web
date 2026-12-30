@@ -11,7 +11,6 @@ export const home = {
     soon: "Coming soon to the Mac App Store",
     get: "Download on the Mac App Store",
     fine: "Free, for macOS 14 or later",
-    send: "Send this page to your Mac",
     // The warning is macOS's own text, from DiskArbitration.framework.
     warnTitle: "Unplug a drive too soon and your Mac complains",
     warn: "You have to eject a drive before you pull it out, every single time. With Clean Your Drive, it takes one click in the menu bar.",
@@ -42,7 +41,6 @@ export const home = {
     soon: "即将上架 Mac App Store",
     get: "从 Mac App Store 下载",
     fine: "免费，支持 macOS 14 及以上版本",
-    send: "把这个网页发到 Mac",
     warnTitle: "直接拔掉，Mac 就会警告你",
     warn: "拔盘之前要先弹出，每次都得来一遍。用 Clean Your Drive，在菜单栏里点一下就行。",
     warning: { title: "磁盘没有正常推出", body: "请先推出“Travel SSD”再断开连接或将其关闭。", when: "现在" },
