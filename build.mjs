@@ -90,7 +90,7 @@ function homePage(lang) {
         ${get}
         <p class="fine">${esc(t.fine)}</p>
       </div>
-      ${panel("eject", t.autoAlt, 280)}
+      ${panel("eject", t.autoAlt, 306)}
     </section>
     <section class="pair flip">
       <div><h2>${esc(t.whyTitle)}</h2><p>${esc(t.why)}</p></div>
@@ -104,7 +104,7 @@ function homePage(lang) {
     </section>
     <section class="pair last">
       <div><h2>${esc(t.listTitle)}</h2><ul class="points">${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
-      ${panel("clean", t.panelAlt, 226)}
+      ${panel("clean", t.panelAlt, 252)}
     </section>
   </main>`,
   });
