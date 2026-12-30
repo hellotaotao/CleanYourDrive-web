@@ -15,7 +15,7 @@ const url = (lang, page) => langs[lang].prefix + paths[page] || "/";
 const absolute = (lang, page) => site + url(lang, page);
 const paragraphs = (list) => list.map((p) => `<p>${esc(p).replace("CONTACT", contactLink)}</p>`).join("\n");
 
-function layout(lang, page, { title, description, body, script = "" }) {
+function layout(lang, page, { title, description, hero, body, desk = "", script = "" }) {
   const t = home[lang];
   const other = lang === "en" ? "zh" : "en";
   const link = (p, label) => `<a href="${url(lang, p)}"${p === page ? ' aria-current="page"' : ""}>${label}</a>`;
@@ -38,7 +38,7 @@ function layout(lang, page, { title, description, body, script = "" }) {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0a4244">${appStoreId ? `\n  <meta name="apple-itunes-app" content="app-id=${appStoreId}">` : ""}
+  <meta name="theme-color" content="#eef1f0">${appStoreId ? `\n  <meta name="apple-itunes-app" content="app-id=${appStoreId}">` : ""}
   <link rel="icon" type="image/png" href="/icon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">${script}
@@ -47,11 +47,17 @@ function layout(lang, page, { title, description, body, script = "" }) {
 </head>
 <body class="${page === "home" ? "is-home" : "is-doc"}">
   <a class="skip" href="#content">${t.skip}</a>
-  <header class="top">
-    <a class="brand" href="${url(lang, "home")}" aria-label="${t.homeLabel}"><img src="/icon.png" width="36" height="36" alt="">Clean Your Drive</a>
-    <nav aria-label="${t.navLabel}">${link("support", t.navSupport)} ${link("privacy", t.navPrivacy)} <a href="${url(other, page)}" lang="${langs[other].html}" hreflang="${langs[other].html}">${t.other}</a></nav>
-  </header>
-${body}
+  <div class="desk">
+    <div class="mac">
+      <header class="top">
+        <a class="brand" href="${url(lang, "home")}" aria-label="${t.homeLabel}"><img src="/icon.png" width="30" height="30" alt="">Clean Your Drive</a>
+        <nav aria-label="${t.navLabel}"><span class="pages">${link("support", t.navSupport)} ${link("privacy", t.navPrivacy)}</span> <a href="${url(other, page)}" lang="${langs[other].html}" hreflang="${langs[other].html}">${t.other}</a>${page === "home" ? `<span class="status" id="status">${driveGlyph}</span>` : ""}</nav>
+      </header>
+      <div id="content">${hero}</div>
+    </div>${desk}
+  </div>
+  <main>${body}
+  </main>
   <footer class="foot">
     <p>Clean Your Drive</p>
     <p>${link("support", t.navSupport)} ${link("privacy", t.navPrivacy)} <a href="https://www.taotao.au/?lang=${lang}">${t.more}</a></p>
@@ -61,66 +67,125 @@ ${body}
 `;
 }
 
-const files = [
-  [".DS_Store", "6 KB", true],
-  ["._IMG_4098.JPG", "4 KB", true],
-  ["._IMG_4099.JPG", "4 KB", true],
-  ["._IMG_4100.JPG", "4 KB", true],
-  ["IMG_4102.JPG", "5.2 MB", false],
-  ["IMG_4103.JPG", "4.8 MB", false],
-  ["MVI_4104.MP4", "212 MB", false],
+// The drives in the hero. "junk" is how many hidden files ejecting removes; only exFAT and FAT drives have any to remove.
+const disks = [
+  { id: "card", name: "Camera Card", free: "45.7 GB", total: "64 GB", junk: 4, art: [576, 600] },
+  { id: "stick", name: "MUSIC", free: "38.2 GB", total: "128 GB", junk: 36, art: [576, 888] },
+  { id: "ssd", name: "Travel SSD", free: "664 GB", total: "1 TB", junk: 0, art: [1170, 729] },
+  { id: "dmg", junk: 0 },
 ];
+const driveGlyph = `<svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true"><path d="M5.2 1.8h13.6l3.2 9.4v3.6a1.8 1.8 0 0 1-1.8 1.8H3.8A1.8 1.8 0 0 1 2 14.8v-3.6z M2.2 11h19.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18.3" cy="13.8" r="1.1" fill="currentColor"/></svg>`;
+const ejectGlyph = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2.2 14.3 9.3a.5.5 0 0 1-.4.8H2.1a.5.5 0 0 1-.4-.8zM2.2 11.6h11.6a.6.6 0 0 1 .6.6v1.4a.6.6 0 0 1-.6.6H2.2a.6.6 0 0 1-.6-.6v-1.4a.6.6 0 0 1 .6-.6z" fill="currentColor"/></svg>`;
+const gearGlyph = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8.3 3.9L8.6 1.8L11.4 1.8L11.7 3.9L13.1 4.5L14.8 3.2L16.8 5.2L15.5 6.9L16.1 8.3L18.2 8.6L18.2 11.4L16.1 11.7L15.5 13.1L16.8 14.8L14.8 16.8L13.1 15.5L11.7 16.1L11.4 18.2L8.6 18.2L8.3 16.1L6.9 15.5L5.2 16.8L3.2 14.8L4.5 13.1L3.9 11.7L1.8 11.4L1.8 8.6L3.9 8.3L4.5 6.9L3.2 5.2L5.2 3.2L6.9 4.5z"/><circle cx="10" cy="10" r="2.7"/></g></svg>`;
+
+function livePanel(lang) {
+  const p = home[lang].panel;
+  const rows = disks.map((d) => {
+    const name = d.name ?? p.imageName;
+    return `<li data-disk="${d.id}" data-name="${esc(name)}" data-junk="${d.junk}"><div>
+            <img src="/icon-${d.id}.webp" width="32" height="32" alt="">
+            <p><strong>${esc(name)}</strong><span>${esc(d.total ? p.free(d.free, d.total) : p.image)}</span></p>
+            <button type="button" class="eject" aria-label="${esc(p.eject(name))}">${ejectGlyph}</button>
+          </div></li>`;
+  }).join("\n          ");
+  return `<div class="stage">
+        <div class="panel" id="panel" role="group" aria-label="${esc(p.label)}" data-unplug="${esc(p.unplug)}" data-ejected="${esc(p.ejected)}" data-removed="${esc(p.removed)}">
+          <ul>
+          ${rows}
+          </ul>
+          <div class="none" hidden>${driveGlyph}<strong>${esc(p.none)}</strong><p>${esc(p.noneHint)}</p></div>
+          <p class="notice" role="status"></p>
+          <div class="controls">
+            <label><input type="checkbox" class="check"> ${esc(p.clean)}</label>
+            <div>${gearGlyph}<button type="button" class="all">${esc(p.all)}</button></div>
+          </div>
+        </div>
+        <button type="button" class="back" id="back" hidden>${esc(p.back)}</button>
+      </div>`;
+}
+
+// What the other device lists: your photos, and next to them what the Mac left.
+const tiles = [["._IMG_4098.JPG"], ["IMG_4098.JPG", 1], ["._IMG_4099.JPG"], ["IMG_4099.JPG", 2], ["IMG_4100.JPG", 3], ["._IMG_4100.JPG"], ["IMG_4101.JPG", 4], [".DS_Store"]];
+const brokenGlyph = `<svg viewBox="0 0 48 40" width="48" height="40" aria-hidden="true"><path d="M4 3h40v20l-7 6-7-7-8 8-7-7-11 9zM4 37v-1l11-8 7 7 8-8 7 7 7-6v9z" fill="currentColor"/></svg>`;
 
 function homePage(lang) {
   const t = home[lang], d = t.demo;
-  const panel = (name, alt, height) =>
-    `<img class="panel" src="/panel-${name}-${lang}.png" width="340" height="${height}" alt="${esc(alt)}">`;
-  const rows = files.map(([name, size, junk]) =>
-    `<li${junk ? ' class="junk"' : ""}><div><span>${name}</span><span>${size}</span></div></li>`).join("\n          ");
   const get = appStoreId
     ? `<a class="get" href="https://apps.apple.com/app/id${appStoreId}">${t.get}</a>`
     : `<p class="soon">${t.soon}</p>`;
+  const send = `<button type="button" class="send" hidden>${esc(t.send)}</button>`;
+  const drives = disks.filter((k) => k.art).map((k) =>
+    `<div class="drive ${k.id}" data-drive="${k.id}"><img src="/${k.id}.webp" width="${k.art[0]}" height="${k.art[1]}" alt=""></div>`).join("\n        ");
+  const grid = tiles.map(([name, photo], i) => `<li${photo ? "" : ' class="junk"'} style="view-transition-name:tile-${i}">${
+    photo ? `<img src="/photo-${photo}.webp" width="800" height="600" alt="" loading="lazy">` : brokenGlyph}<span>${name}</span></li>`).join("\n            ");
   return layout(lang, "home", {
     title: t.title, description: t.description, script: `\n  <script defer src="/demo.js"></script>`,
-    body: `  <main id="content">
+    hero: `
     <section class="hero">
       <div class="copy">
         <h1>${esc(t.h1)}</h1>
         <p class="lede">${esc(t.lede)}</p>
         ${get}
         <p class="fine">${esc(t.fine)}</p>
+        ${send}
       </div>
-      ${panel("eject", t.autoAlt, 280)}
+    </section>`,
+    desk: `
+    <div class="drives" aria-hidden="true">
+        ${drives}
+    </div>
+    ${livePanel(lang)}`,
+    body: `
+    <section class="warned">
+      <div class="copy">
+        <h2>${esc(t.warnTitle)}</h2>
+        <p>${esc(t.warn)}</p>
+      </div>
+      <div class="pulled">
+        <img src="/pulled.webp" width="1368" height="1026" alt="" loading="lazy">
+        <div class="alert"><img src="/icon-ssd.webp" width="44" height="44" alt=""><p><strong>${esc(t.warning.title)}</strong>${esc(t.warning.body)}</p><span>${esc(t.warning.when)}</span></div>
+      </div>
     </section>
-    <section class="pair flip">
-      <div><h2>${esc(t.whyTitle)}</h2><p>${esc(t.why)}</p></div>
-      <figure class="card" id="demo" data-dirty="${esc(d.dirty)}" data-done="${esc(d.done)}" data-clean="${esc(d.clean)}" data-undo="${esc(d.undo)}">
-        <figcaption><strong>${d.title}</strong><span>${d.caption}</span></figcaption>
-        <ul>
-          ${rows}
-        </ul>
-        <div class="act"><p role="status">${esc(d.dirty)}</p><button type="button" hidden>${esc(d.clean)}</button></div>
+    <section class="shown">
+      <div class="copy">
+        <h2>${esc(t.whyTitle)}</h2>
+        <p>${esc(t.why)}</p>
+        <label><input type="checkbox" class="check" id="clean" aria-describedby="left"> ${esc(t.panel.clean)}</label>
+        <p class="fine">${esc(t.whyFine)}</p>
+      </div>
+      <figure class="tv" id="tv" data-dirty="${esc(d.dirty)}" data-done="${esc(d.done)}">
+        <div class="screen">
+          <p class="bar"><strong>${d.title}</strong><span id="left" role="status">${esc(d.dirty)}</span></p>
+          <ul>
+            ${grid}
+          </ul>
+        </div>
+        <figcaption>${d.caption}</figcaption>
       </figure>
     </section>
-    <section class="pair last">
-      <div><h2>${esc(t.listTitle)}</h2><ul class="points">${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
-      ${panel("clean", t.panelAlt, 226)}
-    </section>
-  </main>`,
+    <section class="gone">
+      <img class="loose" src="/loose.webp" width="1408" height="1472" alt="" loading="lazy">
+      <div class="copy">
+        <h2>${esc(t.listTitle)}</h2>
+        <ul>${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+        ${get}
+        ${send}
+      </div>
+    </section>`,
   });
 }
 
-const sections = (list) => list.map((s) => `<h2>${esc(s.title)}</h2>\n${paragraphs(s.body)}`).join("\n");
+const sections = (list) => list.map((s) => `<section><h2>${esc(s.title)}</h2>\n<div>${paragraphs(s.body)}</div></section>`).join("\n");
 
 function supportPage(lang) {
   const t = home[lang], d = docs[lang];
   return layout(lang, "support", {
     title: t.supportShort, description: t.supportDescription,
-    body: `  <main id="content" class="doc">
-    <h1>${t.supportTitle}</h1>
-    ${paragraphs([d.contact])}
+    hero: `<div class="head"><h1>${t.supportTitle}</h1>${paragraphs([d.contact])}</div>`,
+    body: `
+    <div class="doc faq">
     ${sections(d.faq)}
-  </main>`,
+    </div>`,
   });
 }
 
@@ -128,11 +193,11 @@ function privacyPage(lang) {
   const t = home[lang], d = docs[lang];
   return layout(lang, "privacy", {
     title: t.privacyShort, description: t.privacyDescription,
-    body: `  <main id="content" class="doc">
-    <h1>${d.privacyTitle}</h1>
-    <p class="note">${d.privacyUpdated}</p>
+    hero: `<div class="head"><h1>${d.privacyTitle}</h1><p>${d.privacyUpdated}</p></div>`,
+    body: `
+    <div class="doc">
     ${paragraphs(d.privacy)}
-  </main>`,
+    </div>`,
   });
 }
 
