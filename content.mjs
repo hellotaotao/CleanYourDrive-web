@@ -48,7 +48,7 @@ export const docs = {
     contact: "Questions or problems: CONTACT",
     faq: [
       { title: "What does it delete?", body: ["Nothing, unless you turn on removing hidden files. Then it deletes .DS_Store and ._ files as you eject. It never empties the Trash."] },
-      { title: "Why are some ._ files still there?", body: ["They hold something worth keeping, such as Finder tags, a comment, a custom icon, or the security mark on a downloaded app or archive."] },
+      { title: "Why are some ._ files still there?", body: ["They hold something worth keeping, such as Finder tags, a comment, a custom icon, or the security mark on a downloaded file."] },
       { title: "Where is the menu bar icon?", body: ["A full menu bar can hide it. Open the app again and it appears as a window."] },
       { title: "Why was my drive not cleaned when I ejected it?", body: ["Only exFAT and FAT drives are cleaned, and only when you eject them from Clean Your Drive, not from Finder."] },
     ],
@@ -65,7 +65,7 @@ export const docs = {
     contact: "有问题请写信到 CONTACT",
     faq: [
       { title: "会删掉什么？", body: ["默认什么都不删。打开清理隐藏文件后，会在弹出时删掉 .DS_Store 和 ._ 文件。它从不清空废纸篓。"] },
-      { title: "为什么还有一些 ._ 文件？", body: ["里面有值得保留的内容，比如访达标签、备注、自定义图标，或者下载来的应用和压缩包上的安全标记。"] },
+      { title: "为什么还有一些 ._ 文件？", body: ["里面有值得保留的内容，比如访达标签、备注、自定义图标，或者下载来的文件上的安全标记。"] },
       { title: "菜单栏里找不到图标？", body: ["菜单栏太满时图标会被挡住。再打开一次应用，它会以窗口显示。"] },
       { title: "弹出硬盘时为什么没有自动清理？", body: ["只清理 exFAT 和 FAT 格式的盘，而且要从 Clean Your Drive 弹出，从访达弹出不会清理。"] },
     ],
