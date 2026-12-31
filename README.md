@@ -7,7 +7,7 @@ Static site for the Clean Your Drive Mac app, served at https://cleanyourdrive.t
 - `static/`: styles, the script for the panel and the TV, and images, copied as they are.
 - `scripts/render-drives.swift`: draws the drives and the photos on the home page (macOS, Metal).
 
-The panel on the home page is HTML that copies the app's own. When the app's panel or its words change, change
+The panel on the home page is HTML that copies the app's own. Clicking a drive in it opens a made-up Finder window. When the app's panel or its words change, change
 `livePanel` in `build.mjs` and `panel` in `content.mjs`.
 
 ```bash

@@ -37,9 +37,10 @@ function eject(row, delay = 0) {
   if (!working) { gone = []; notice.textContent = ""; }
   working++;
   const removed = cleans.checked ? Number(row.dataset.junk) : 0, started = round;
-  const button = row.querySelector("button"), hadFocus = document.activeElement === button;
+  const button = row.querySelector(".eject"), hadFocus = document.activeElement === button;
   row.classList.add("busy");
-  button.disabled = true;
+  button.disabled = row.querySelector(".volume").disabled = true;
+  if (finder.dataset.of === row.dataset.disk) closeFinder(false);
   setTimeout(() => {
     if (started !== round) return;
     working--;
@@ -48,7 +49,7 @@ function eject(row, delay = 0) {
     gone.push({ at: rows.indexOf(row), id: row.dataset.disk, name: row.dataset.name, removed });
     if (!working) say();
     refresh();
-    if (hadFocus) (rows.find((r) => !r.matches(".busy, .out"))?.querySelector("button") ?? back).focus();
+    if (hadFocus) (rows.find((r) => !r.matches(".busy, .out"))?.querySelector(".eject") ?? back).focus();
   }, (removed ? 1100 : 550) + delay);
   refresh();
 }
@@ -56,18 +57,41 @@ function eject(row, delay = 0) {
 function plugIn() {
   round++; working = 0; gone = []; notice.textContent = "";
   for (const out of document.querySelectorAll(".out, .busy")) out.classList.remove("out", "busy");
-  for (const row of rows) row.querySelector("button").disabled = false;
+  for (const button of panel.querySelectorAll(".eject, .volume")) button.disabled = false;
   refresh();
 }
 
-for (const row of rows) row.querySelector("button").addEventListener("click", () => { take(); eject(row); });
+for (const row of rows) row.querySelector(".eject").addEventListener("click", () => { take(); eject(row); });
 all.addEventListener("click", () => {
   take();
   const left = rows.filter((row) => !row.matches(".busy, .out"));
   left.forEach((row, i) => eject(row, i * 130));
   setTimeout(() => { if (document.activeElement === document.body) back.focus({ preventScroll: true }); }, 2000);
 });
-back.addEventListener("click", () => { plugIn(); rows[0].querySelector("button").focus({ preventScroll: true }); });
+back.addEventListener("click", () => { plugIn(); rows[0].querySelector(".eject").focus({ preventScroll: true }); });
+
+// Clicking a drive opens a window with what is on it, as Finder would.
+const finder = document.getElementById("finder");
+let opener;
+
+function closeFinder(focuses = true) {
+  if (finder.hidden) return;
+  finder.hidden = true;
+  delete finder.dataset.of;
+  if (focuses) opener.focus({ preventScroll: true });
+}
+
+for (const volume of panel.querySelectorAll(".volume")) volume.addEventListener("click", () => {
+  take();
+  opener = volume;
+  finder.dataset.of = volume.dataset.open;
+  document.getElementById("finder-title").textContent = volume.dataset.name;
+  for (const files of finder.querySelectorAll("ul")) files.hidden = files.dataset.files !== volume.dataset.open;
+  finder.hidden = false;
+  finder.querySelector(".close").focus({ preventScroll: true });
+});
+finder.querySelector(".close").addEventListener("click", () => closeFinder());
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeFinder(); });
 
 // The first time the panel is in view, a pointer ejects three drives and plugs them back in, so that everyone sees the
 // panel works. Then it rests next to the invitation. A visitor who reaches for the panel takes over at once.
@@ -126,14 +150,14 @@ async function perform() {
   notice.setAttribute("aria-live", "off"); // nobody asked for these ejects, so screen readers stay quiet
   await pause(900);
   if (over()) return;
-  const from = panel.getBoundingClientRect(), box = rows[0].querySelector("button").getBoundingClientRect();
+  const from = panel.getBoundingClientRect(), box = rows[0].querySelector(".eject").getBoundingClientRect();
   const target = [box.left - from.left + box.width * .54, box.top - stage.getBoundingClientRect().top + box.height * .6];
   pointer.hidden = false;
   await glide(home(), target, 1000, { opacity: [0, 1, 1, 1] });
   // The rows below move up, so the next button comes to the pointer.
   for (const row of rows.slice(0, 3)) {
     if (over()) return;
-    const button = row.querySelector("button");
+    const button = row.querySelector(".eject");
     button.classList.add("over");
     await pause(140);
     if (over()) return;
@@ -182,7 +206,7 @@ panel.addEventListener("pointerleave", (event) => {
 invite.addEventListener("click", () => {
   take();
   plugIn();
-  rows[0].querySelector("button").focus({ preventScroll: true });
+  rows[0].querySelector(".eject").focus({ preventScroll: true });
   eject(rows[0]);
 });
 

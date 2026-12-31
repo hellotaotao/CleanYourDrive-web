@@ -83,13 +83,31 @@ const gearGlyph = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="
 // The Mac's arrow, with its tip at 2, 2.
 const arrowGlyph = `<svg viewBox="0 0 24 34" width="32" height="45"><path d="M2 2v25l6-5.7 4 9.5 4.4-1.8-3.9-9.2h8.1z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
+const folderGlyph = `<svg viewBox="0 0 64 50" width="64" height="50" aria-hidden="true"><path d="M3 9a5 5 0 0 1 5-5h14l6 6h28a5 5 0 0 1 5 5v5H3z" fill="#4aa3dc"/><rect x="3" y="14" width="58" height="33" rx="5" fill="#74c0ef"/></svg>`;
+const appGlyph = `<svg viewBox="0 0 64 50" width="64" height="50" aria-hidden="true"><rect x="9" y="2" width="46" height="46" rx="11" fill="#0b7d72"/><circle cx="32" cy="25" r="11" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="25" r="3.5" fill="#ffb92e"/></svg>`;
+
+/** What clicking a drive opens. Each drive has its own list, and only one of them shows. */
+function finderWindow(lang) {
+  const p = home[lang].panel;
+  const photos = [1, 2, 3, 4].map((n) => `<li><img src="/photo-${n}.webp" width="800" height="600" alt="" loading="lazy">IMG_${4097 + n}.JPG</li>`).join("");
+  const lists = Object.entries(p.files).map(([id, names]) =>
+    `<ul data-files="${id}" hidden>${names.map((n, i) => `<li>${id === "dmg" && !i ? appGlyph : folderGlyph}${esc(n)}</li>`).join("")}</ul>`);
+  return `<div class="finder" id="finder" role="dialog" aria-labelledby="finder-title" hidden>
+          <p><button type="button" class="close" aria-label="${esc(p.close)}"></button><strong id="finder-title"></strong></p>
+          <ul data-files="card" hidden>${photos}</ul>
+          ${lists.join("\n          ")}
+        </div>`;
+}
+
 function livePanel(lang) {
   const p = home[lang].panel;
   // As in the app: a bar for how full it is, orange from 90%, and none for disk images.
   const volume = (d, name) => {
     const used = d.total && 1 - d.free / d.total;
-    return `<img src="/icon-${d.id}.webp" width="32" height="32" alt="">
-            <p><strong>${esc(name)}</strong>${d.total ? `<i class="usage${used >= .9 ? " full" : ""}"><i style="width:${(used * 100).toFixed(1)}%"></i></i>` : ""}<span>${esc(d.total ? p.free(size(d.free), size(d.total)) : p.image)}</span></p>`;
+    return `<button type="button" class="volume" data-open="${d.id}" data-name="${esc(name)}" title="${esc(p.openHint)}" aria-label="${esc(p.open(name))}">
+              <img src="/icon-${d.id}.webp" width="48" height="48" alt="">
+              <span class="about"><strong>${esc(name)}</strong>${d.total ? `<i class="usage${used >= .9 ? " full" : ""}"><i style="width:${(used * 100).toFixed(1)}%"></i></i>` : ""}<span>${esc(d.total ? p.free(size(d.free), size(d.total)) : p.image)}</span></span>
+            </button>`;
   };
   const rows = disks.map((d) => {
     const name = d.name ?? p.imageName;
@@ -114,6 +132,7 @@ function livePanel(lang) {
             <div>${gearGlyph}<button type="button" class="all">${esc(p.all)}</button></div>
           </div>
         </div>
+        ${finderWindow(lang)}
         <button type="button" class="back" id="back" hidden>${esc(p.back)}</button>
         <button type="button" class="invite" id="invite" hidden><strong>${esc(p.invite[0])}</strong> <span>${esc(p.invite[1])}</span></button>
         <div class="pointer" id="pointer" aria-hidden="true" hidden>${arrowGlyph}</div>
