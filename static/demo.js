@@ -60,13 +60,131 @@ function plugIn() {
   refresh();
 }
 
-for (const row of rows) row.querySelector("button").addEventListener("click", () => eject(row));
+for (const row of rows) row.querySelector("button").addEventListener("click", () => { take(); eject(row); });
 all.addEventListener("click", () => {
+  take();
   const left = rows.filter((row) => !row.matches(".busy, .out"));
   left.forEach((row, i) => eject(row, i * 130));
   setTimeout(() => { if (document.activeElement === document.body) back.focus({ preventScroll: true }); }, 2000);
 });
 back.addEventListener("click", () => { plugIn(); rows[0].querySelector("button").focus({ preventScroll: true }); });
+
+// The first time the panel is in view, a pointer ejects three drives and plugs them back in, so that everyone sees the
+// panel works. Then it rests next to the invitation. A visitor who reaches for the panel takes over at once.
+const desk = document.querySelector(".desk");
+const stage = panel.parentElement;
+const invite = document.getElementById("invite");
+const pointer = document.getElementById("pointer");
+const roomy = matchMedia("(min-width: 1180px)"); // as in the styles: there is room for the invitation beside the panel
+
+// The styles fix the height of the stage where the panel lies on the Mac. On phones it depends on the text, so it is
+// fixed here: the page below must not move while rows and messages come and go.
+const narrow = matchMedia("(max-width: 900px)");
+if (narrow.matches) stage.style.height = `${stage.offsetHeight}px`;
+narrow.addEventListener("change", () => { stage.style.height = ""; });
+
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+let act = 0, taken = false;
+
+// Where the pointer comes from, and where it rests when there is room.
+const home = () => roomy.matches ? [-74, 252] : [stage.offsetWidth * .3, stage.offsetHeight * .8];
+
+function rest([x, y]) { pointer.style.offsetPath = `path("M${x} ${y}h.01")`; }
+
+async function glide(from, to, ms, frames = {}) {
+  const bend = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 30];
+  pointer.style.offsetPath = `path("M${from.join(" ")}Q${bend.join(" ")} ${to.join(" ")}")`;
+  await pointer.animate({ offsetDistance: ["0%", "100%"], ...frames }, { duration: ms, easing: "cubic-bezier(.6, 0, .15, 1)" }).finished;
+}
+
+function clear() {
+  act++;
+  desk.classList.remove("playing", "inviting");
+  notice.removeAttribute("aria-live");
+  pointer.hidden = true;
+  for (const button of panel.querySelectorAll(".over, .down")) button.classList.remove("over", "down");
+}
+
+function offer() {
+  desk.classList.remove("playing");
+  desk.classList.add("inviting");
+  notice.removeAttribute("aria-live");
+  invite.hidden = false;
+}
+
+function take() {
+  if (taken) return;
+  taken = true;
+  clear();
+  invite.hidden = true;
+}
+
+async function perform() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || panel.matches(":hover, :focus-within")) return offer();
+  const mine = ++act, over = () => mine !== act;
+  desk.classList.add("playing");
+  notice.setAttribute("aria-live", "off"); // nobody asked for these ejects, so screen readers stay quiet
+  await pause(900);
+  if (over()) return;
+  const from = panel.getBoundingClientRect(), box = rows[0].querySelector("button").getBoundingClientRect();
+  const target = [box.left - from.left + box.width * .54, box.top - stage.getBoundingClientRect().top + box.height * .6];
+  pointer.hidden = false;
+  await glide(home(), target, 1000, { opacity: [0, 1, 1, 1] });
+  // The rows below move up, so the next button comes to the pointer.
+  for (const row of rows.slice(0, 3)) {
+    if (over()) return;
+    const button = row.querySelector("button");
+    button.classList.add("over");
+    await pause(140);
+    if (over()) return;
+    button.classList.add("down");
+    pointer.firstElementChild.animate({ scale: [1, .84, 1] }, 260);
+    await pause(130);
+    if (over()) return;
+    button.classList.remove("over", "down");
+    eject(row);
+    await pause(920);
+  }
+  await pause(700);
+  if (over()) return;
+  plugIn();
+  offer();
+  if (roomy.matches) {
+    await glide(target, home(), 1100);
+    if (!over()) rest(home());
+  } else {
+    await pointer.animate({ opacity: [1, 0] }, 300).finished;
+    if (!over()) pointer.hidden = true;
+  }
+}
+
+const inView = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  inView.disconnect();
+  if (!taken) perform();
+}, { threshold: .75 });
+inView.observe(panel.querySelector("ul"));
+
+const yieldPanel = () => {
+  if (taken) return;
+  const playing = desk.classList.contains("playing");
+  clear();
+  if (playing) invite.hidden = false;
+};
+panel.addEventListener("pointerenter", yieldPanel);
+panel.addEventListener("focusin", yieldPanel);
+panel.addEventListener("pointerleave", (event) => {
+  if (taken || event.pointerType !== "mouse" || invite.hidden) return;
+  plugIn();
+  offer();
+  if (roomy.matches) { rest(home()); pointer.hidden = false; }
+});
+invite.addEventListener("click", () => {
+  take();
+  plugIn();
+  rows[0].querySelector("button").focus({ preventScroll: true });
+  eject(rows[0]);
+});
 
 // The TV: with cleaning on, only your own files are left.
 const tv = document.getElementById("tv");

@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .fine { margin-top: 12px; font-size: 14px; color: var(--soft); }
 
 /* The panel, at the app's own sizes. The stage keeps its height, so nothing below moves when a row leaves. */
-.stage { grid-area: 1 / 1; justify-self: end; position: relative; z-index: 3; width: 390px; min-height: 446px; margin: 68px var(--edge) clamp(14px, 1.6vw, 24px) 0; font-size: 14.5px; line-height: 1.3; }
+.stage { grid-area: 1 / 1; justify-self: end; position: relative; z-index: 3; width: 390px; height: 446px; margin: 68px var(--edge) clamp(14px, 1.6vw, 24px) 0; font-size: 14.5px; line-height: 1.3; }
 .panel { position: relative; background: #fff; border-radius: 15px; box-shadow: 0 0 0 .5px rgb(11 36 38 / .22), 0 3px 8px rgb(11 36 38 / .12), 6px 24px 48px -6px rgb(11 36 38 / .38); }
 .panel::before { content: ""; position: absolute; right: 12px; top: -9px; width: 18px; height: 18px; border-radius: 4px 0 0; transform: rotate(45deg); background: #fff; box-shadow: -.5px -.5px 0 .25px rgb(11 36 38 / .22); }
 .panel ul { position: relative; padding-block: 6px; }
@@ -81,8 +81,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .own small { flex: none; display: flex; justify-content: center; width: 48px; font-size: 12.5px; color: #6b7577; white-space: nowrap; }
 .panel li.out { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .34s cubic-bezier(.3, .7, .2, 1), opacity .2s, visibility 0s .34s; }
 .eject { position: relative; display: grid; place-items: center; width: 48px; height: 32px; border-radius: 16px; background: #e9ebeb; }
-.eject:hover, .all:hover { background: #dcdfdf; }
-.eject:active, .all:active { background: #cdd2d1; }
+.eject:hover, .eject.over, .all:hover { background: #dcdfdf; }
+.eject:active, .eject.down, .all:active { background: #cdd2d1; }
 .busy .eject { background: none; }
 .busy .eject svg { visibility: hidden; }
 .busy .eject::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #d5dada; border-top-color: #6b7577; animation: turn .7s linear infinite; }
@@ -92,7 +92,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .none strong { display: block; margin: 6px 0; font-size: 15.5px; }
 .none p { color: #6b7577; }
 .notice { padding-inline: 16px; color: var(--teal); white-space: pre-line; }
-.notice:not(:empty) { padding-bottom: 13px; }
+.notice:not(:empty) { padding-bottom: 13px; animation: unfold .34s cubic-bezier(.3, .7, .2, 1); } /* in step with the row that leaves */
+@keyframes unfold { from { max-height: 0; padding-bottom: 0; opacity: 0; overflow: hidden; } to { max-height: 60px; overflow: hidden; } }
 .controls { padding: 13px 16px 14px; border-top: 1px solid #e3e6e6; }
 .controls > div { display: flex; align-items: center; justify-content: space-between; min-height: 30px; margin-top: 10px; }
 .all { padding: 6px 14px; border-radius: 8px; background: #e9ebeb; }
@@ -100,6 +101,26 @@ label { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; }
 .check { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border-radius: 5px; background: #dfe3e2; box-shadow: inset 0 0 0 1px rgb(11 36 38 / .22); cursor: pointer; }
 .check:checked { background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m4.6 9.4 3 3.2 5.8-7.2' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); box-shadow: none; }
 .back { display: block; margin: 12px 0 0 auto; padding: 6px 4px; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The pointer that shows how the panel works, and the invitation it rests next to. The pointer has no size: its tip is where it is put. */
+.pointer { position: absolute; left: 0; top: 0; z-index: 4; width: 0; height: 0; offset-rotate: 0deg; offset-distance: 100%; pointer-events: none; }
+.pointer svg { position: absolute; left: -2.7px; top: -2.7px; overflow: visible; transform-origin: 2.7px 2.7px; filter: drop-shadow(0 4px 5px rgb(11 36 38 / .4)); }
+.playing .back { visibility: hidden; }
+.invite { position: absolute; right: calc(100% + 92px); top: 240px; padding: 0; background: none; text-align: right; white-space: nowrap; animation: arrive .9s cubic-bezier(.2, .7, .2, 1) backwards .25s; }
+.invite strong { display: block; font-size: 38px; font-weight: 650; letter-spacing: -.03em; line-height: 1.1; }
+.invite span { display: block; margin-top: 6px; font-size: 16px; color: var(--soft); }
+.invite:lang(zh) strong { font-weight: 600; letter-spacing: -.01em; }
+@keyframes arrive { from { opacity: 0; filter: blur(10px); transform: translateX(28px); } }
+.inviting .pointer svg { animation: beckon 2.6s ease-in-out 1.6s 8; }
+@keyframes beckon { 0%, 50%, 100% { transform: none; } 22% { transform: translate(16px, -9px); } }
+.inviting li:first-child .eject { animation: glow 2.6s ease-out 1.6s 8; }
+@keyframes glow {
+  0%, 12% { box-shadow: 0 0 0 0 rgb(11 125 114 / 0); }
+  26% { background: var(--teal); color: #fff; box-shadow: 0 0 0 0 rgb(11 125 114 / .5); }
+  48% { background: var(--teal); color: #fff; }
+  72%, 100% { box-shadow: 0 0 0 14px rgb(11 125 114 / 0); }
+}
+@media (min-width: 901px) and (max-width: 1179px) { .invite { display: none; } }
 
 /* Each picture starts above the Mac's edge, so the plug is under it until the drive is let go. */
 .drives { grid-row: 2; display: flex; justify-content: space-between; height: calc(72 * var(--mm)); padding-inline: calc(var(--edge) + 2 * var(--mm)) var(--edge); }
@@ -197,7 +218,13 @@ main { flex: 1; background: var(--paper); }
   .lede { margin-top: 16px; }
   .soon, .get { margin-top: 22px; }
   .drives { height: calc(65 * var(--mm)); }
-  .stage { grid-area: auto; justify-self: center; width: min(430px, 100vw - 2 * var(--gutter)); min-height: 0; margin: 0 0 40px; color: var(--ink); }
+  .stage { grid-area: auto; justify-self: center; width: min(430px, 100vw - 2 * var(--gutter)); height: auto; margin: 0 0 40px; padding-top: 34px; color: var(--ink); }
+  .invite { inset: -6px auto auto 0; display: flex; align-items: baseline; gap: 10px; color: #fff; }
+  .invite strong { font-size: 27px; }
+  .invite span { margin: 0; font-size: 15px; color: #d5ebe7; }
+  /* No mouse here: the pointer is a fingertip. */
+  .pointer::before { content: ""; position: absolute; inset: -23px; width: 46px; height: 46px; border-radius: 50%; background: rgb(11 36 38 / .34); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .75), 0 3px 10px rgb(11 36 38 / .3); }
+  .pointer svg { visibility: hidden; }
   .panel::before { display: none; }
   .back { min-height: 44px; margin-top: 4px; color: #fff; }
   .back[hidden] { display: block !important; visibility: hidden; }
@@ -243,5 +270,5 @@ main { flex: 1; background: var(--paper); }
 @media (max-width: 420px) { .is-doc .brand { font-size: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .drive, .panel li, .panel li.out, .status::after { transition: none; }
-  .drive img { animation: none; }
+  .drive img, .invite, .notice:not(:empty), .inviting li:first-child .eject { animation: none; }
 }

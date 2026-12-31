@@ -80,6 +80,8 @@ const size = (gb) => gb >= 1000 ? `${gb / 1000} TB` : `${gb} GB`;
 const driveGlyph = `<svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true"><path d="M5.2 1.8h13.6l3.2 9.4v3.6a1.8 1.8 0 0 1-1.8 1.8H3.8A1.8 1.8 0 0 1 2 14.8v-3.6z M2.2 11h19.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18.3" cy="13.8" r="1.1" fill="currentColor"/></svg>`;
 const ejectGlyph = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2.2 14.3 9.3a.5.5 0 0 1-.4.8H2.1a.5.5 0 0 1-.4-.8zM2.2 11.6h11.6a.6.6 0 0 1 .6.6v1.4a.6.6 0 0 1-.6.6H2.2a.6.6 0 0 1-.6-.6v-1.4a.6.6 0 0 1 .6-.6z" fill="currentColor"/></svg>`;
 const gearGlyph = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8.3 3.9L8.6 1.8L11.4 1.8L11.7 3.9L13.1 4.5L14.8 3.2L16.8 5.2L15.5 6.9L16.1 8.3L18.2 8.6L18.2 11.4L16.1 11.7L15.5 13.1L16.8 14.8L14.8 16.8L13.1 15.5L11.7 16.1L11.4 18.2L8.6 18.2L8.3 16.1L6.9 15.5L5.2 16.8L3.2 14.8L4.5 13.1L3.9 11.7L1.8 11.4L1.8 8.6L3.9 8.3L4.5 6.9L3.2 5.2L5.2 3.2L6.9 4.5z"/><circle cx="10" cy="10" r="2.7"/></g></svg>`;
+// The Mac's arrow, with its tip at 2, 2.
+const arrowGlyph = `<svg viewBox="0 0 24 34" width="32" height="45"><path d="M2 2v25l6-5.7 4 9.5 4.4-1.8-3.9-9.2h8.1z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
 function livePanel(lang) {
   const p = home[lang].panel;
@@ -113,6 +115,8 @@ function livePanel(lang) {
           </div>
         </div>
         <button type="button" class="back" id="back" hidden>${esc(p.back)}</button>
+        <button type="button" class="invite" id="invite" hidden><strong>${esc(p.invite[0])}</strong> <span>${esc(p.invite[1])}</span></button>
+        <div class="pointer" id="pointer" aria-hidden="true" hidden>${arrowGlyph}</div>
       </div>`;
 }
 
