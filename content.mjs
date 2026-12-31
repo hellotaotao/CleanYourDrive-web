@@ -21,7 +21,7 @@ export const home = {
     demo: { title: "Camera Card", caption: "On a TV or Windows PC", dirty: "4 files left by a Mac", done: "Only your files" },
     // The app's own words, for the panel that works on the page.
     panel: {
-      free: (free, total) => `${free} free of ${total}`, image: "Disk image", imageName: "Photo Editor Installer",
+      free: (free, total) => `${free} free of ${total}`, image: "Disk image", thisMac: "This Mac", imageName: "Photo Editor Installer",
       eject: (name) => `Eject ${name}`, all: "Eject All", clean: "Remove Mac hidden files when ejecting",
       unplug: "%@ can be unplugged now.", ejected: "%@ ejected.", removed: "Removed %@ hidden files.",
       none: "No external drives", noneHint: "USB drives, disks, memory cards and installer images show up here.",
@@ -49,7 +49,7 @@ export const home = {
     whyFine: "默认关闭。访达标签、备注和自定义图标都会保留。",
     demo: { title: "Camera Card", caption: "在电视或 Windows 电脑上看到的样子", dirty: "Mac 留下了 4 个文件", done: "只剩你自己的文件" },
     panel: {
-      free: (free, total) => `剩余 ${free}，共 ${total}`, image: "DMG 磁盘映像", imageName: "照片编辑器 安装",
+      free: (free, total) => `剩余 ${free}，共 ${total}`, image: "DMG 磁盘映像", thisMac: "本机", imageName: "照片编辑器 安装",
       eject: (name) => `弹出“${name}”`, all: "全部弹出", clean: "弹出 U 盘时清掉 Mac 隐藏文件",
       unplug: "%@已弹出，可以拔掉了。", ejected: "%@已弹出。", removed: "清掉了 %@ 个隐藏文件。",
       none: "没有外置盘", noneHint: "U 盘、移动硬盘、存储卡和安装盘会显示在这里。",

@@ -67,24 +67,32 @@ function layout(lang, page, { title, description, hero, body, desk = "", script 
 `;
 }
 
-// The drives in the hero. "junk" is how many hidden files ejecting removes; only exFAT and FAT drives have any to remove.
+// The drives in the hero, with their sizes in GB. "junk" is how many hidden files ejecting removes; only exFAT and FAT drives have any to remove.
 const disks = [
-  { id: "card", name: "Camera Card", free: "45.7 GB", total: "64 GB", junk: 4, art: [576, 600] },
-  { id: "stick", name: "MUSIC", free: "38.2 GB", total: "128 GB", junk: 36, art: [576, 888] },
-  { id: "ssd", name: "Travel SSD", free: "664 GB", total: "1 TB", junk: 0, art: [1170, 729] },
+  { id: "card", name: "Camera Card", free: 3.8, total: 64, junk: 4, art: [576, 600] },
+  { id: "stick", name: "MUSIC", free: 38.2, total: 128, junk: 36, art: [576, 888] },
+  { id: "ssd", name: "Travel SSD", free: 664, total: 1000, junk: 0, art: [1170, 729] },
   { id: "dmg", junk: 0 },
 ];
+// The Mac's own disk: listed last, without an eject button.
+const macDisk = { id: "mac", name: "Macintosh HD", free: 187, total: 494 };
+const size = (gb) => gb >= 1000 ? `${gb / 1000} TB` : `${gb} GB`;
 const driveGlyph = `<svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true"><path d="M5.2 1.8h13.6l3.2 9.4v3.6a1.8 1.8 0 0 1-1.8 1.8H3.8A1.8 1.8 0 0 1 2 14.8v-3.6z M2.2 11h19.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18.3" cy="13.8" r="1.1" fill="currentColor"/></svg>`;
 const ejectGlyph = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2.2 14.3 9.3a.5.5 0 0 1-.4.8H2.1a.5.5 0 0 1-.4-.8zM2.2 11.6h11.6a.6.6 0 0 1 .6.6v1.4a.6.6 0 0 1-.6.6H2.2a.6.6 0 0 1-.6-.6v-1.4a.6.6 0 0 1 .6-.6z" fill="currentColor"/></svg>`;
 const gearGlyph = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8.3 3.9L8.6 1.8L11.4 1.8L11.7 3.9L13.1 4.5L14.8 3.2L16.8 5.2L15.5 6.9L16.1 8.3L18.2 8.6L18.2 11.4L16.1 11.7L15.5 13.1L16.8 14.8L14.8 16.8L13.1 15.5L11.7 16.1L11.4 18.2L8.6 18.2L8.3 16.1L6.9 15.5L5.2 16.8L3.2 14.8L4.5 13.1L3.9 11.7L1.8 11.4L1.8 8.6L3.9 8.3L4.5 6.9L3.2 5.2L5.2 3.2L6.9 4.5z"/><circle cx="10" cy="10" r="2.7"/></g></svg>`;
 
 function livePanel(lang) {
   const p = home[lang].panel;
+  // As in the app: a bar for how full it is, orange from 90%, and none for disk images.
+  const volume = (d, name) => {
+    const used = d.total && 1 - d.free / d.total;
+    return `<img src="/icon-${d.id}.webp" width="32" height="32" alt="">
+            <p><strong>${esc(name)}</strong>${d.total ? `<i class="usage${used >= .9 ? " full" : ""}"><i style="width:${(used * 100).toFixed(1)}%"></i></i>` : ""}<span>${esc(d.total ? p.free(size(d.free), size(d.total)) : p.image)}</span></p>`;
+  };
   const rows = disks.map((d) => {
     const name = d.name ?? p.imageName;
-    return `<li data-disk="${d.id}" data-name="${esc(name)}" data-junk="${d.junk}"><div>
-            <img src="/icon-${d.id}.webp" width="32" height="32" alt="">
-            <p><strong>${esc(name)}</strong><span>${esc(d.total ? p.free(d.free, d.total) : p.image)}</span></p>
+    return `<li data-disk="${d.id}" data-name="${esc(name)}" data-junk="${d.junk}"><div class="row">
+            ${volume(d, name)}
             <button type="button" class="eject" aria-label="${esc(p.eject(name))}">${ejectGlyph}</button>
           </div></li>`;
   }).join("\n          ");
@@ -95,6 +103,10 @@ function livePanel(lang) {
           </ul>
           <div class="none" hidden>${driveGlyph}<strong>${esc(p.none)}</strong><p>${esc(p.noneHint)}</p></div>
           <p class="notice" role="status"></p>
+          <div class="own"><div class="row">
+            ${volume(macDisk, macDisk.name)}
+            <small>${esc(p.thisMac)}</small>
+          </div></div>
           <div class="controls">
             <label><input type="checkbox" class="check"> ${esc(p.clean)}</label>
             <div>${gearGlyph}<button type="button" class="all">${esc(p.all)}</button></div>

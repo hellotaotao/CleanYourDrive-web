@@ -25,9 +25,9 @@ function say() {
   const names = (image) => gone.filter((g) => (g.id === "dmg") === image).map((g) => g.name);
   const removed = gone.reduce((sum, g) => sum + g.removed, 0);
   const { unplug, ejected, removed: removedText } = panel.dataset;
+  // As in the app: disk images are only named when no real drive left.
   notice.textContent = [
-    names(false).length && unplug.replace("%@", list(names(false))),
-    names(true).length && ejected.replace("%@", list(names(true))),
+    names(false).length ? unplug.replace("%@", list(names(false))) : ejected.replace("%@", list(names(true))),
     removed && removedText.replace("%@", removed),
   ].filter(Boolean).join("\n");
 }
