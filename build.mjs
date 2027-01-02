@@ -67,12 +67,12 @@ function layout(lang, page, { title, description, hero, body, desk = "", script 
 `;
 }
 
-// The drives in the hero, with their sizes in GB. "junk" is how many hidden files ejecting removes; only exFAT and FAT drives have any to remove.
+// The drives in the hero, with their sizes in GB. "deleted" is what deleted files still take, "hidden" how many hidden files cleaning removes; only exFAT and FAT drives have any.
 const disks = [
-  { id: "card", name: "Camera Card", free: 3.8, total: 64, junk: 4, art: [576, 600] },
-  { id: "stick", name: "MUSIC", free: 38.2, total: 128, junk: 36, art: [576, 888] },
-  { id: "ssd", name: "Travel SSD", free: 664, total: 1000, junk: 0, art: [1170, 729] },
-  { id: "dmg", junk: 0 },
+  { id: "card", name: "Camera Card", free: 3.8, total: 64, deleted: 24.6, hidden: 4, art: [576, 600] },
+  { id: "stick", name: "MUSIC", free: 38.2, total: 128, hidden: 36, art: [576, 888] },
+  { id: "ssd", name: "Travel SSD", free: 664, total: 1000, art: [1170, 729] },
+  { id: "dmg" },
 ];
 // The Mac's own disk: listed last, without an eject button.
 const macDisk = { id: "mac", name: "Macintosh HD", free: 187, total: 494 };
@@ -80,6 +80,7 @@ const size = (gb) => gb >= 1000 ? `${gb / 1000} TB` : `${gb} GB`;
 const driveGlyph = `<svg viewBox="0 0 24 18" width="22" height="17" aria-hidden="true"><path d="M5.2 1.8h13.6l3.2 9.4v3.6a1.8 1.8 0 0 1-1.8 1.8H3.8A1.8 1.8 0 0 1 2 14.8v-3.6z M2.2 11h19.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18.3" cy="13.8" r="1.1" fill="currentColor"/></svg>`;
 const ejectGlyph = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2.2 14.3 9.3a.5.5 0 0 1-.4.8H2.1a.5.5 0 0 1-.4-.8zM2.2 11.6h11.6a.6.6 0 0 1 .6.6v1.4a.6.6 0 0 1-.6.6H2.2a.6.6 0 0 1-.6-.6v-1.4a.6.6 0 0 1 .6-.6z" fill="currentColor"/></svg>`;
 const gearGlyph = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8.3 3.9L8.6 1.8L11.4 1.8L11.7 3.9L13.1 4.5L14.8 3.2L16.8 5.2L15.5 6.9L16.1 8.3L18.2 8.6L18.2 11.4L16.1 11.7L15.5 13.1L16.8 14.8L14.8 16.8L13.1 15.5L11.7 16.1L11.4 18.2L8.6 18.2L8.3 16.1L6.9 15.5L5.2 16.8L3.2 14.8L4.5 13.1L3.9 11.7L1.8 11.4L1.8 8.6L3.9 8.3L4.5 6.9L3.2 5.2L5.2 3.2L6.9 4.5z"/><circle cx="10" cy="10" r="2.7"/></g></svg>`;
+const chevronGlyph = `<svg viewBox="0 0 10 16" width="8" height="13" aria-hidden="true"><path d="m2 2 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // The Mac's arrow, with its tip at 2, 2.
 const arrowGlyph = `<svg viewBox="0 0 24 34" width="32" height="45"><path d="M2 2v25l6-5.7 4 9.5 4.4-1.8-3.9-9.2h8.1z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
@@ -99,38 +100,49 @@ function finderWindow(lang) {
         </div>`;
 }
 
+/** Name, bar and numbers of a drive, as in the app: orange from 90%, red for deleted files, and no bar for disk images. */
+function about(p, d, name, { ejects = false } = {}) {
+  const used = d.total && 1 - d.free / d.total, percent = (share) => `${(share * 100).toFixed(1)}%`;
+  const bar = d.total ? `<i class="usage${used >= .9 ? " full" : ""}"><i style="width:${percent(used - (d.deleted ?? 0) / d.total)}"></i>${d.deleted ? `<i class="junk" style="width:${percent(d.deleted / d.total)}"></i>` : ""}</i>` : "";
+  const first = d.deleted
+    ? `<button type="button" class="clean" title="${esc(p.cleanHint)}" aria-label="${esc(p.cleanName(name))}">${esc(p.clean)}</button><span class="amount">${esc(p.junk.replace("%@", size(d.deleted)))}</span><span class="cleaning">${esc(p.cleaning)}</span>`
+    : d.hidden ? `<span class="cleaning">${esc(p.cleaning)}</span>` : `<span>${esc(d.id === "mac" ? p.thisMac : d.total ? "" : p.image)}</span>`;
+  return `<div class="about">
+                <p class="name"><strong>${esc(name)}</strong>${d.total ? `<span>${size(d.total)}</span>` : ""}${ejects ? `<button type="button" class="eject" title="${esc(p.eject(name))}" aria-label="${esc(p.eject(name))}">${ejectGlyph}</button>` : ""}</p>
+                ${bar}
+                <p class="numbers">${first}${d.total ? `<span class="free">${esc(p.free.replace("%@", size(d.free)))}</span>` : ""}</p>
+              </div>`;
+}
+/** What the script needs to show a drive after it is cleaned. */
+const numbers = (d) => d.total ? ` data-free="${d.free}" data-total="${d.total}" data-deleted="${d.deleted ?? 0}"` : "";
+
 function livePanel(lang) {
   const p = home[lang].panel;
-  // As in the app: a bar for how full it is, orange from 90%, and none for disk images.
-  const volume = (d, name) => {
-    const used = d.total && 1 - d.free / d.total;
-    return `<button type="button" class="volume" data-open="${d.id}" data-name="${esc(name)}" title="${esc(p.openHint)}" aria-label="${esc(p.open(name))}">
-              <img src="/icon-${d.id}.webp" width="48" height="48" alt="">
-              <span class="about"><strong>${esc(name)}</strong>${d.total ? `<i class="usage${used >= .9 ? " full" : ""}"><i style="width:${(used * 100).toFixed(1)}%"></i></i>` : ""}<span>${esc(d.total ? p.free(size(d.free), size(d.total)) : p.image)}</span></span>
-            </button>`;
-  };
+  const open = (d, name) => `<button type="button" class="volume" data-open="${d.id}" data-name="${esc(name)}" title="${esc(p.openHint)}" aria-label="${esc(p.open(name))}"><img src="/icon-${d.id}.webp" width="48" height="48" alt=""></button>`;
+  const option = (kind, title, note) => `<label><span>${esc(title)}<small>${esc(note)}</small></span><input type="checkbox" role="switch" class="switch ${kind}"></label>`;
   const rows = disks.map((d) => {
     const name = d.name ?? p.imageName;
-    return `<li data-disk="${d.id}" data-name="${esc(name)}" data-junk="${d.junk}"><div class="row">
-            ${volume(d, name)}
-            <button type="button" class="eject" aria-label="${esc(p.eject(name))}">${ejectGlyph}</button>
+    return `<li data-disk="${d.id}" data-name="${esc(name)}" data-hidden="${d.hidden ?? 0}"${numbers(d)}><div class="fold">
+            <div class="row">
+              ${d.total ? `<button type="button" class="arrow" aria-expanded="false" aria-controls="options-${d.id}" title="${esc(p.optionsHint)}" aria-label="${esc(p.options(name))}">${chevronGlyph}</button>` : ""}
+              ${open(d, name)}
+              ${about(p, d, name, { ejects: true })}
+            </div>${d.total ? `
+            <div class="options" id="options-${d.id}" hidden>${option("auto", p.auto, d.hidden ? p.autoNoteHidden : p.autoNote)}${option("keep", p.keep, p.keepNote)}</div>` : ""}
           </div></li>`;
   }).join("\n          ");
   return `<div class="stage">
-        <div class="panel" id="panel" role="group" aria-label="${esc(p.label)}" data-unplug="${esc(p.unplug)}" data-ejected="${esc(p.ejected)}" data-removed="${esc(p.removed)}">
+        <div class="panel" id="panel" role="group" aria-label="${esc(p.label)}" data-unplug="${esc(p.unplug)}" data-ejected="${esc(p.ejected)}" data-removed="${esc(p.removed)}" data-freed="${esc(p.freed)}" data-free="${esc(p.free)}">
           <ul>
           ${rows}
           </ul>
           <div class="none" hidden>${driveGlyph}<strong>${esc(p.none)}</strong><p>${esc(p.noneHint)}</p></div>
           <p class="notice" role="status"></p>
           <div class="own"><div class="row">
-            ${volume(macDisk, macDisk.name)}
-            <small>${esc(p.thisMac)}</small>
+            ${open(macDisk, macDisk.name)}
+            ${about(p, macDisk, macDisk.name)}
           </div></div>
-          <div class="controls">
-            <label><input type="checkbox" class="check"> ${esc(p.clean)}</label>
-            <div>${gearGlyph}<button type="button" class="all">${esc(p.all)}</button></div>
-          </div>
+          <div class="controls">${gearGlyph}<button type="button" class="all">${esc(p.all)}</button></div>
         </div>
         ${finderWindow(lang)}
         <button type="button" class="back" id="back" hidden>${esc(p.back)}</button>
@@ -179,11 +191,25 @@ function homePage(lang) {
         <div class="alert"><img src="/icon-ssd.webp" width="44" height="44" alt=""><p><strong>${esc(t.warning.title)}</strong>${esc(t.warning.body)}</p><span>${esc(t.warning.when)}</span></div>
       </div>
     </section>
+    <section class="space">
+      <div class="copy">
+        <h2>${esc(t.spaceTitle)}</h2>
+        <p>${esc(t.space)}</p>
+        <p class="fine">${esc(t.spaceFine)}</p>
+      </div>
+      <div class="freed">
+        <img src="/card.webp" width="576" height="600" alt="" loading="lazy">
+        <div class="single" id="single"${numbers(disks[0])}><div class="row">
+              <img src="/icon-card.webp" width="48" height="48" alt="">
+              ${about(t.panel, disks[0], disks[0].name)}
+        </div><p class="notice" role="status"></p></div>
+      </div>
+    </section>
     <section class="shown">
       <div class="copy">
         <h2>${esc(t.whyTitle)}</h2>
         <p>${esc(t.why)}</p>
-        <label><input type="checkbox" class="check" id="clean" aria-describedby="left"> ${esc(t.panel.clean)}</label>
+        <label><input type="checkbox" role="switch" class="switch" id="clean" aria-describedby="left"> ${esc(t.panel.auto)}</label>
         <p class="fine">${esc(t.whyFine)}</p>
       </div>
       <figure class="tv" id="tv" data-dirty="${esc(d.dirty)}" data-done="${esc(d.done)}">
